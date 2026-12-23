@@ -1,0 +1,11 @@
+## Interface: 11200
+## Title: |r|cffff7d0aFarm|r|cffbbbbbbLedger|r
+## Notes: Tracks what your farming earns: net gold per hour, repairs included, with pessimistic item values. /farm
+## Author: Monza
+## Version: 1.0.0
+## OptionalDeps: aux-addon, ShaguTweaks, pfUI
+## SavedVariables: FarmLedgerDB
+## SavedVariablesPerCharacter: FarmLedgerCDB
+compat.lua
+core.lua
+ui.lua

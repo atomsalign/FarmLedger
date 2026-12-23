@@ -1,0 +1,8 @@
+<Bindings>
+  <Binding name="FARMLEDGER_TOGGLE" header="FARMLEDGER">
+    FarmLedger_KeyToggle()
+  </Binding>
+  <Binding name="FARMLEDGER_COPY">
+    FarmLedger_KeyCopy()
+  </Binding>
+</Bindings>
