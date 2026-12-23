@@ -320,10 +320,21 @@ end
 -- inside of it, means the next entry creates a new ID.
 local ID_STALE = 3600
 
-local function CheckInstance()
-  if not FarmLedgerCDB or not FarmLedgerCDB.ids or not C.InInstance() then return end
+-- dungeons only: raids and battlegrounds do not count toward the limit.
+-- The four Scarlet Monastery wings count as one.
+local function DungeonZone()
+  local inside, kind = IsInInstance()
+  if not inside or (kind and kind ~= "party") then return nil end
   local zone = C.Zone()
-  if not zone or zone == "" then return end
+  if not zone or zone == "" then return nil end
+  return (string.gsub(zone, "^(Scarlet Monastery).*", "%1"))
+end
+FL.DungeonZone = DungeonZone
+
+local function CheckInstance()
+  if not FarmLedgerCDB or not FarmLedgerCDB.ids then return end
+  local zone = DungeonZone()
+  if not zone then return end
   local now = time()
   local id = FarmLedgerCDB.ids[zone]
   if id and now - id.seen < ID_STALE then
@@ -355,23 +366,25 @@ instanceTimer:SetScript("OnUpdate", function()
   seenTick = seenTick + arg1
   if seenTick >= 30 then
     seenTick = 0
-    if C.InInstance() and FarmLedgerCDB and FarmLedgerCDB.ids then
-      local id = FarmLedgerCDB.ids[C.Zone()]
+    local zone = DungeonZone()
+    if zone and FarmLedgerCDB and FarmLedgerCDB.ids then
+      local id = FarmLedgerCDB.ids[zone]
       if id then id.seen = time() end
     end
   end
 end)
 
 function FL.EnterInstance()
-  checkIn = 2
+  checkIn = 3
 end
 
-function FL.OnReset(zone)
+-- a reset clears every instance ID, not only the zone in the message.
+-- Only the party leader sees the message, so pass it on to the party.
+function FL.OnReset(zone, from)
   if not FarmLedgerCDB or not FarmLedgerCDB.ids then return end
-  if zone and FarmLedgerCDB.ids[zone] then
-    FarmLedgerCDB.ids[zone] = nil
-  else
-    FarmLedgerCDB.ids = {}
+  FarmLedgerCDB.ids = {}
+  if not from and GetNumPartyMembers() > 0 then
+    SendAddonMessage("FarmLedger", "RESET:" .. (zone or ""), "PARTY")
   end
 end
 
@@ -434,6 +447,7 @@ events:RegisterEvent("PLAYER_REGEN_DISABLED")
 events:RegisterEvent("CHAT_MSG_LOOT")
 events:RegisterEvent("CHAT_MSG_MONEY")
 events:RegisterEvent("CHAT_MSG_SYSTEM")
+events:RegisterEvent("CHAT_MSG_ADDON")
 events:RegisterEvent("PLAYER_MONEY")
 events:RegisterEvent("PLAYER_DEAD")
 
@@ -508,6 +522,14 @@ events:SetScript("OnEvent", function()
     if resetPattern then
       local _, _, zone = string.find(arg1 or "", resetPattern)
       if zone then FL.OnReset(zone) end
+    end
+  elseif event == "CHAT_MSG_ADDON" then
+    if arg1 == "FarmLedger" and arg4 ~= UnitName("player") then
+      local _, _, zone = string.find(arg2 or "", "^RESET:(.*)")
+      if zone then
+        FL.OnReset(zone, arg4)
+        Print((zone ~= "" and zone or "Instances") .. " reset by " .. arg4 .. ".")
+      end
     end
   elseif event == "PLAYER_MONEY" then
     OnMoneyChanged()
