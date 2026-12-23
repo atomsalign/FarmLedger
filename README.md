@@ -2,6 +2,10 @@
 
 A farming tracker for the 1.12.1 client. It shows what a farming session earns you, after repairs, in gold per hour.
 
+![FarmLedger display and tooltip](images/farmledger.png)
+
+The small display at the top left stays on screen. Hover it for the full breakdown.
+
 ## What it does
 
 - Starts on your first fight inside an instance, or when you click the dot.
