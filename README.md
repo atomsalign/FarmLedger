@@ -18,7 +18,7 @@ FarmLedger values items low on purpose. Your number stays honest.
 
 - Gear counts at vendor price. Epics too.
 - Other items count at the AH price once it reaches 20g. FarmLedger takes the lower of the aux Today and Value prices.
-- Items on your sell list always count at the AH price. Major Healing and Major Mana Potions start on the list.
+- Items on your sell list always count at the AH price. Major Healing Potions, Major Mana Potions and Traveler's Backpacks start on the list.
 - Items without a vendor price get counted, not valued. Righteous Orbs and Scourgestones land here.
 - Herbs get listed, not valued. You keep most of them for alchemy, and both vendor and AH price misstate them.
 - Quest items get ignored.

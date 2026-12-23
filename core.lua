@@ -13,9 +13,16 @@ local INSTANCE_LIMIT = 5
 local DEFAULTS = {
   threshold = 200000,  -- 20g: non-gear items worth this much on the AH count at AH price
   alert = 500000,      -- 50g: notable drop alert
-  sell = { [13446] = true, [13444] = true },  -- Major Healing Potion, Major Mana Potion
+  sell = {},
   sound = true,
   locked = false,
+}
+
+-- always counted at AH price, whatever the threshold
+FL.SELL_DEFAULTS = {
+  13446,  -- Major Healing Potion
+  13444,  -- Major Mana Potion
+  4500,   -- Traveler's Backpack
 }
 
 FL.state = "stopped"   -- "stopped" | "active" | "paused"
@@ -395,6 +402,14 @@ local function Init()
   if type(FarmLedgerDB) ~= "table" then FarmLedgerDB = {} end
   for k, v in pairs(DEFAULTS) do
     if FarmLedgerDB[k] == nil then FarmLedgerDB[k] = v end
+  end
+  -- default sell list entries get added once, so a removal with /farm sell sticks
+  FarmLedgerDB.sellSeen = FarmLedgerDB.sellSeen or {}
+  for _, id in ipairs(FL.SELL_DEFAULTS) do
+    if not FarmLedgerDB.sellSeen[id] then
+      FarmLedgerDB.sell[id] = true
+      FarmLedgerDB.sellSeen[id] = true
+    end
   end
   FarmLedgerDB.locations = FarmLedgerDB.locations or {}
   if type(FarmLedgerCDB) ~= "table" then FarmLedgerCDB = {} end
