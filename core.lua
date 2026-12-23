@@ -65,6 +65,7 @@ local function NewSession(reason)
     repairs = 0,
     repairCount = 0,
     loot = {},             -- [id] = { name, count, value }
+    herbs = {},            -- [id] = { name, count } herbs, listed only
     counts = {},           -- [id] = { name, count } items without value
     zones = {},            -- [zone] = active seconds
     runs = 0,
@@ -116,12 +117,28 @@ function FL.Start(reason)
   Print("Farming started" .. (reason and (" (" .. reason .. ")") or "") .. ".")
 end
 
+-- herbs stay out of the value: kept for alchemy, and vendor or AH price
+-- would both misstate them
+FL.HERBS = {}
+for _, id in ipairs({ 2447, 765, 2449, 785, 2450, 2452, 3820, 2453, 3355, 3369,
+  3356, 3357, 3818, 3821, 3358, 3819, 4625, 8153, 8831, 8836, 8838, 8839, 8845,
+  8846, 13463, 13464, 13465, 13466, 13467, 13468 }) do FL.HERBS[id] = true end
+
+local function CopyList(t, withValue)
+  local out = {}
+  for id, e in pairs(t) do
+    out[id] = { name = e.name, count = e.count, value = withValue and e.value or nil, source = e.source }
+  end
+  return out
+end
+
 local function Archive(s)
   local h = FarmLedgerCDB.history
   table.insert(h, 1, {
     location = FL.Location(s), started = s.started, active = s.active,
     net = FL.Net(s), coins = s.coins, items = s.items, repairs = s.repairs,
     runs = s.runs, deaths = s.deaths,
+    loot = CopyList(s.loot, true), herbs = CopyList(s.herbs), counts = CopyList(s.counts),
   })
   while getn(h) > 30 do table.remove(h) end
 
@@ -195,6 +212,14 @@ local function OnLoot(msg)
   name = name or link
 
   s.lastLoot, s.activeAtLastLoot = time(), s.active
+
+  if FL.HERBS[id] then
+    local e = s.herbs[id] or { name = name, count = 0 }
+    e.count = e.count + count
+    s.herbs[id] = e
+    FL.UpdateDisplay()
+    return
+  end
 
   local each, source = FL.ItemValue(id, suffix, isGear)
   if not each then
@@ -374,6 +399,7 @@ local function Init()
   FarmLedgerDB.locations = FarmLedgerDB.locations or {}
   if type(FarmLedgerCDB) ~= "table" then FarmLedgerCDB = {} end
   FarmLedgerCDB.history = FarmLedgerCDB.history or {}
+  if FarmLedgerCDB.session then FarmLedgerCDB.session.herbs = FarmLedgerCDB.session.herbs or {} end
   FarmLedgerCDB.entries = FarmLedgerCDB.entries or {}
 
   lootSelfMulti = C.FormatToPattern(LOOT_ITEM_SELF_MULTIPLE or "You receive loot: %sx%d.")

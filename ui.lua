@@ -110,11 +110,22 @@ end
 
 -- Tooltip breakdown ------------------------------------------------------------
 
-local function SortedLoot(s)
+local function Sorted(t, key)
   local list = {}
-  for _, e in pairs(s.loot) do table.insert(list, e) end
-  table.sort(list, function(a, b) return a.value > b.value end)
+  for _, e in pairs(t or {}) do table.insert(list, e) end
+  table.sort(list, function(a, b) return a[key] > b[key] end)
   return list
+end
+local function SortedLoot(s) return Sorted(s.loot, "value") end
+
+local function AddCountSection(title, t)
+  local list = Sorted(t, "count")
+  if getn(list) == 0 then return end
+  GameTooltip:AddLine(" ")
+  GameTooltip:AddLine(title, 1, 0.82, 0)
+  for i = 1, getn(list) do
+    GameTooltip:AddDoubleLine(list[i].name, list[i].count, 0.8, 0.8, 0.8, 1, 1, 1)
+  end
 end
 
 function FL.ShowTooltip(owner)
@@ -128,6 +139,11 @@ function FL.ShowTooltip(owner)
     if last then
       GameTooltip:AddLine(" ")
       GameTooltip:AddLine("Last: " .. FL.HistoryLine(last), 0.7, 0.7, 0.7, 1)
+      local top = Sorted(last.loot, "value")
+      for i = 1, math.min(5, getn(top)) do
+        GameTooltip:AddDoubleLine(top[i].count .. "x " .. top[i].name, FL.MoneyText(top[i].value), 1, 1, 1)
+      end
+      if getn(top) > 0 then GameTooltip:AddLine("/farm log for the full list", 0.5, 0.5, 0.5) end
     end
   else
     GameTooltip:AddDoubleLine("Location", FL.Location(s), 0.8, 0.8, 0.8, 1, 1, 1)
@@ -154,15 +170,8 @@ function FL.ShowTooltip(owner)
           FL.MoneyText(e.value), 1, 1, 1)
       end
     end
-    local first = true
-    for _, e in pairs(s.counts) do
-      if first then
-        GameTooltip:AddLine(" ")
-        GameTooltip:AddLine("No vendor value", 1, 0.82, 0)
-        first = false
-      end
-      GameTooltip:AddDoubleLine(e.name, e.count, 0.8, 0.8, 0.8, 1, 1, 1)
-    end
+    AddCountSection("Herbs", s.herbs)
+    AddCountSection("No vendor value", s.counts)
   end
 
   local n = FL.ResetsThisHour()
@@ -244,6 +253,7 @@ local function MenuInit()
   Add("Report to party", function() FL.Report("party") end, GetNumPartyMembers() == 0)
   Add("Report to guild", function() FL.Report("guild") end, not IsInGuild())
   Add("History", FL.PrintHistory)
+  Add("Last session log", function() FL.PrintLog(1) end, not FarmLedgerCDB.history[1])
   Add(FarmLedgerDB.locked and "Unlock frame" or "Lock frame", function()
     FarmLedgerDB.locked = not FarmLedgerDB.locked
   end)
@@ -271,6 +281,33 @@ function FL.PrintHistory()
   end
 end
 
+-- Session log ---------------------------------------------------------------------
+
+function FL.PrintLog(n)
+  n = n or 1
+  local h = FarmLedgerCDB.history[n]
+  if not h then Print("No session " .. n .. ". You have " .. getn(FarmLedgerCDB.history) .. "."); return end
+  Print(date("%d %b %H:%M", h.started) .. "  " .. FL.HistoryLine(h))
+  if not h.loot then
+    DEFAULT_CHAT_FRAME:AddMessage("  |cff999999No item list for this session.|r")
+    return
+  end
+  local function Line(text) DEFAULT_CHAT_FRAME:AddMessage("  " .. text) end
+  for _, e in ipairs(Sorted(h.loot, "value")) do
+    Line(e.count .. "x " .. e.name .. "  " .. FL.MoneyText(e.value) .. (e.source == "ah" and " |cff888888(AH)|r" or ""))
+  end
+  local herbs = Sorted(h.herbs, "count")
+  if getn(herbs) > 0 then
+    Line("|cffffd100Herbs|r")
+    for _, e in ipairs(herbs) do Line(e.count .. "x " .. e.name) end
+  end
+  local other = Sorted(h.counts, "count")
+  if getn(other) > 0 then
+    Line("|cffffd100No vendor value|r")
+    for _, e in ipairs(other) do Line(e.count .. "x " .. e.name) end
+  end
+end
+
 -- Slash commands ------------------------------------------------------------------
 
 BINDING_HEADER_FARMLEDGER = "FarmLedger"
@@ -285,6 +322,7 @@ local function Help()
   H("/farm report [party|guild|say|whisper <name>]", "post the report, or print it")
   H("/farm copy", "copy the report for Discord")
   H("/farm history", "recent sessions and best g/h per location")
+  H("/farm log [n]", "item list of the last session, or of session n")
   H("/farm sell <item link>", "count this item at AH price (again to remove)")
   H("/farm threshold <gold>", "AH price needed before non-gear counts at AH (now " .. FarmLedgerDB.threshold / 10000 .. "g)")
   H("/farm alert <gold>", "notable drop alert (now " .. FarmLedgerDB.alert / 10000 .. "g)")
@@ -313,6 +351,8 @@ SlashCmdList["FARMLEDGER"] = function(msg)
     FL.Report(chan ~= "" and chan or nil, target ~= "" and target or nil)
   elseif cmd == "copy" then
     FL.Copy()
+  elseif cmd == "log" then
+    FL.PrintLog(tonumber(rest))
   elseif cmd == "history" then
     FL.PrintHistory()
   elseif cmd == "sell" then

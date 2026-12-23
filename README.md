@@ -10,7 +10,7 @@ A farming tracker for the 1.12.1 client. It shows what a farming session earns y
 - Pauses on flight paths, while AFK, and in cities.
 - Stops after 10 minutes without loot, or 5 minutes after you leave the instance.
 - Counts instance runs and tracks your 5 instances per hour. It warns you at 4.
-- Keeps the last 30 sessions and your best gold per hour per location.
+- Keeps the last 30 sessions with their item lists, and your best gold per hour per location.
 
 ## Item values
 
@@ -20,6 +20,7 @@ FarmLedger values items low on purpose. Your number stays honest.
 - Other items count at the AH price once it reaches 20g. FarmLedger takes the lower of the aux Today and Value prices.
 - Items on your sell list always count at the AH price. Major Healing and Major Mana Potions start on the list.
 - Items without a vendor price get counted, not valued. Righteous Orbs and Scourgestones land here.
+- Herbs get listed, not valued. You keep most of them for alchemy, and both vendor and AH price misstate them.
 - Quest items get ignored.
 
 Drops worth 50g or more raise an alert.
@@ -40,6 +41,7 @@ Vendor prices come from ShaguTweaks, aux or pfUI data. AH prices come from aux.
 - /farm report party, guild, say or whisper name: post the report
 - /farm copy: copy the report for Discord
 - /farm history: recent sessions and best locations
+- /farm log: item list of the last session. /farm log 3 shows the third most recent.
 - /farm sell item link: add or remove an item from the sell list
 - /farm threshold gold: change the 20g AH threshold
 - /farm alert gold: change the 50g alert
