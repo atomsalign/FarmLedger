@@ -143,7 +143,7 @@ function FL.ShowTooltip(owner)
       for i = 1, math.min(5, getn(top)) do
         GameTooltip:AddDoubleLine(top[i].count .. "x " .. top[i].name, FL.MoneyText(top[i].value), 1, 1, 1)
       end
-      if getn(top) > 0 then GameTooltip:AddLine("/farm log for the full list", 0.5, 0.5, 0.5) end
+      if getn(top) > 0 then GameTooltip:AddLine("/fl log for the full list", 0.5, 0.5, 0.5) end
     end
   else
     GameTooltip:AddDoubleLine("Location", FL.Location(s), 0.8, 0.8, 0.8, 1, 1, 1)
@@ -316,18 +316,19 @@ BINDING_NAME_FARMLEDGER_COPY = "Copy farm report"
 
 local function Help()
   local Y, G = "|cffff7d0a", "|cff999999"
-  Print("commands (/fl works for all of them):")
+  Print("commands:")
   local function H(cmd, text) DEFAULT_CHAT_FRAME:AddMessage("  " .. Y .. cmd .. "|r " .. G .. "- " .. text .. "|r") end
-  H("/farm", "start or stop farming")
-  H("/farm report [party|guild|say|whisper <name>]", "post the report, or print it")
-  H("/farm copy", "copy the report for Discord")
-  H("/farm history", "recent sessions and best g/h per location")
-  H("/farm log [n]", "item list of the last session, or of session n")
-  H("/farm sell <item link>", "count this item at AH price (again to remove)")
-  H("/farm threshold <gold>", "AH price needed before non-gear counts at AH (now " .. FarmLedgerDB.threshold / 10000 .. "g)")
-  H("/farm alert <gold>", "notable drop alert (now " .. FarmLedgerDB.alert / 10000 .. "g)")
-  H("/farm sound", "alert sound on/off")
-  H("/farm show | hide | lock | unlock | reset", "the display")
+  H("/fl", "start or stop farming")
+  H("/fl debug [show|clear]", "debug log of every counted value and gold change")
+  H("/fl report [party|guild|say|whisper <name>]", "post the report, or print it")
+  H("/fl copy", "copy the report for Discord")
+  H("/fl history", "recent sessions and best g/h per location")
+  H("/fl log [n]", "item list of the last session, or of session n")
+  H("/fl sell <item link>", "count this item at AH price (again to remove)")
+  H("/fl threshold <gold>", "AH price needed before non-gear counts at AH (now " .. FarmLedgerDB.threshold / 10000 .. "g)")
+  H("/fl alert <gold>", "notable drop alert (now " .. FarmLedgerDB.alert / 10000 .. "g)")
+  H("/fl sound", "alert sound on/off")
+  H("/fl show | hide | lock | unlock | reset", "the display")
 end
 
 SLASH_FARMLEDGER1 = "/farm"
@@ -373,7 +374,7 @@ SlashCmdList["FARMLEDGER"] = function(msg)
     FL.PrintHistory()
   elseif cmd == "sell" then
     local id = C.ParseLink(rest)
-    if not id then Print("Usage: /farm sell <shift-click an item>"); return end
+    if not id then Print("Usage: /fl sell <shift-click an item>"); return end
     if FarmLedgerDB.sell[id] then
       FarmLedgerDB.sell[id] = nil
       Print(rest .. " now counts at vendor price.")

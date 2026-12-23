@@ -37,18 +37,19 @@ Vendor prices come from ShaguTweaks, aux or pfUI data. AH prices come from aux.
 
 ## Commands
 
-If another addon also uses /farm, FarmLedger tells you at login. Use /fl in its place.
+/farm works too, unless another addon already uses it. FarmLedger tells you at login when it does.
 
-- /farm: start or stop
-- /farm report party, guild, say or whisper name: post the report
-- /farm copy: copy the report for Discord
-- /farm history: recent sessions and best locations
-- /farm log: item list of the last session. /farm log 3 shows the third most recent.
-- /farm sell item link: add or remove an item from the sell list
-- /farm threshold gold: change the 20g AH threshold
-- /farm alert gold: change the 50g alert
-- /farm sound: alert sound on or off
-- /farm show, hide, lock, unlock, reset: the display
+- /fl: start or stop
+- /fl report party, guild, say or whisper name: post the report
+- /fl copy: opens the report, ready for Ctrl+C
+- /fl help: every command
+- /fl history: recent sessions and best locations
+- /fl log: item list of the last session. /fl log 3 shows the third most recent.
+- /fl sell item link: add or remove an item from the sell list
+- /fl threshold gold: change the 20g AH threshold
+- /fl alert gold: change the 50g alert
+- /fl sound: alert sound on or off
+- /fl show, hide, lock, unlock, reset: the display
 
 /fl debug turns on a debug log. It records every value FarmLedger counts, every vendor sale and every gold change. /fl debug show opens the log with a summary of where your real gold and the counted net differ.
 
