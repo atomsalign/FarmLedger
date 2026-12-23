@@ -221,6 +221,7 @@ local function OnLoot(msg)
   s.lastLoot, s.activeAtLastLoot = time(), s.active
 
   if FL.HERBS[id] then
+    if FL.DebugLoot then FL.DebugLoot(name, count, 0, nil, id, "herb") end
     local e = s.herbs[id] or { name = name, count = 0 }
     e.count = e.count + count
     s.herbs[id] = e
@@ -229,6 +230,7 @@ local function OnLoot(msg)
   end
 
   local each, source = FL.ItemValue(id, suffix, isGear)
+  if FL.DebugLoot then FL.DebugLoot(name, count, each or 0, source, id, not each and "no vendor price" or nil) end
   if not each then
     local e = s.counts[id] or { name = name, count = 0 }
     e.count = e.count + count
@@ -263,6 +265,7 @@ local function OnMoney(msg)
   local copper = C.ParseMoney(msg)
   if copper > 0 then
     s.coins = s.coins + copper
+    if FL.DebugCoins then FL.DebugCoins(copper) end
     s.lastLoot, s.activeAtLastLoot = time(), s.active
     FL.UpdateDisplay()
   end
@@ -279,6 +282,8 @@ function RepairAllItems(a1, a2, a3)
     s.repairs = s.repairs + cost
     s.repairCount = s.repairCount + 1
     FL.skipRepairMoney = true
+    FL.debugRepairPending = true
+    if FL.DebugRepair then FL.DebugRepair(cost, "repair all") end
     FL.UpdateDisplay()
   end
   return orig_RepairAllItems(a1, a2, a3)
@@ -294,6 +299,7 @@ local function OnMoneyChanged()
     else
       s.repairs = s.repairs + (lastMoney - now)
       s.repairCount = s.repairCount + 1
+      if FL.DebugRepair then FL.DebugRepair(lastMoney - now, "single item") end
       FL.UpdateDisplay()
     end
   elseif FL.skipRepairMoney and lastMoney and now < lastMoney then

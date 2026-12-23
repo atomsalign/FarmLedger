@@ -50,4 +50,6 @@ If another addon also uses /farm, FarmLedger tells you at login. Use /fl in its 
 - /farm sound: alert sound on or off
 - /farm show, hide, lock, unlock, reset: the display
 
+/fl debug turns on a debug log. It records every value FarmLedger counts, every vendor sale and every gold change. /fl debug show opens the log with a summary of where your real gold and the counted net differ.
+
 Key bindings for start/stop and copy sit under FarmLedger in the key bindings menu.

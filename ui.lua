@@ -365,6 +365,8 @@ SlashCmdList["FARMLEDGER"] = function(msg)
     FL.Report(chan ~= "" and chan or nil, target ~= "" and target or nil)
   elseif cmd == "copy" then
     FL.Copy()
+  elseif cmd == "debug" then
+    FL.DebugCommand(rest)
   elseif cmd == "log" then
     FL.PrintLog(tonumber(rest))
   elseif cmd == "history" then
