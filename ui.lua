@@ -316,7 +316,7 @@ BINDING_NAME_FARMLEDGER_COPY = "Copy farm report"
 
 local function Help()
   local Y, G = "|cffff7d0a", "|cff999999"
-  Print("commands:")
+  Print("commands (/fl works for all of them):")
   local function H(cmd, text) DEFAULT_CHAT_FRAME:AddMessage("  " .. Y .. cmd .. "|r " .. G .. "- " .. text .. "|r") end
   H("/farm", "start or stop farming")
   H("/farm report [party|guild|say|whisper <name>]", "post the report, or print it")
@@ -332,6 +332,20 @@ end
 
 SLASH_FARMLEDGER1 = "/farm"
 SLASH_FARMLEDGER2 = "/farmledger"
+SLASH_FARMLEDGER3 = "/fl"
+
+-- another addon can claim /farm; find it and point to /fl instead
+function FL.CheckSlashConflict()
+  for key, value in pairs(getfenv(0)) do
+    if type(key) == "string" and type(value) == "string" and string.lower(value) == "/farm"
+      and string.find(key, "^SLASH_") and not string.find(key, "^SLASH_FARMLEDGER") then
+      local owner = string.gsub(string.gsub(key, "^SLASH_", ""), "%d+$", "")
+      SLASH_FARMLEDGER1 = "/fl"
+      Print("/farm belongs to another addon (" .. owner .. "). Use /fl for FarmLedger.")
+      return
+    end
+  end
+end
 SlashCmdList["FARMLEDGER"] = function(msg)
   msg = msg or ""
   local _, _, cmd, rest = string.find(msg, "^%s*(%S*)%s*(.-)%s*$")

@@ -444,6 +444,10 @@ events:SetScript("OnEvent", function()
   if event == "VARIABLES_LOADED" then
     Init()
   elseif event == "PLAYER_ENTERING_WORLD" or event == "ZONE_CHANGED_NEW_AREA" then
+    if event == "PLAYER_ENTERING_WORLD" and not FL.slashChecked and FL.CheckSlashConflict then
+      FL.slashChecked = true
+      FL.CheckSlashConflict()
+    end
     if C.InInstance() then FL.EnterInstance() end
     lastMoney = C.Money()
     FL.UpdateState()

@@ -37,6 +37,8 @@ Vendor prices come from ShaguTweaks, aux or pfUI data. AH prices come from aux.
 
 ## Commands
 
+If another addon also uses /farm, FarmLedger tells you at login. Use /fl in its place.
+
 - /farm: start or stop
 - /farm report party, guild, say or whisper name: post the report
 - /farm copy: copy the report for Discord
