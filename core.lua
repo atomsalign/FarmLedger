@@ -18,6 +18,13 @@ local DEFAULTS = {
   locked = false,
 }
 
+-- quest items worth counting anyway: listed, not valued
+FL.COUNT_QUEST = {
+  [12840] = true,  -- Minion's Scourgestone
+  [12841] = true,  -- Invader's Scourgestone
+  [12843] = true,  -- Corruptor's Scourgestone
+}
+
 -- always counted at AH price, whatever the threshold
 FL.SELL_DEFAULTS = {
   13446,  -- Major Healing Potion
@@ -215,7 +222,7 @@ local function OnLoot(msg)
   local id, suffix = C.ParseLink(link)
   if not id then return end
   local name, quality, isGear, isQuest = C.ItemInfo(id)
-  if isQuest then return end
+  if isQuest and not FL.COUNT_QUEST[id] then return end
   name = name or link
 
   s.lastLoot, s.activeAtLastLoot = time(), s.active
