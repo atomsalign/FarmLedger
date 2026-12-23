@@ -580,7 +580,7 @@ function FL.Report(channel, target)
   if not channel or channel == "" then
     Print(text)
   elseif channel == "whisper" then
-    if not target then Print("Usage: /farm report whisper <name>"); return end
+    if not target then Print("Usage: /fl report whisper <name>"); return end
     SendChatMessage(text, "WHISPER", nil, target)
   else
     SendChatMessage(text, string.upper(channel))
