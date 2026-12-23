@@ -315,24 +315,63 @@ function FL.ResetsThisHour()
   return n
 end
 
-function FL.EnterInstance()
-  if not FarmLedgerCDB or not FarmLedgerCDB.entries then return end
+-- One entry per instance ID. Walking out and back in, dying or reloading
+-- keeps the ID. A reset message for the zone, or an hour without seeing the
+-- inside of it, means the next entry creates a new ID.
+local ID_STALE = 3600
+
+local function CheckInstance()
+  if not FarmLedgerCDB or not FarmLedgerCDB.ids or not C.InInstance() then return end
   local zone = C.Zone()
-  local fresh = FarmLedgerCDB.lastInstance ~= zone or FarmLedgerCDB.wasReset
-  FarmLedgerCDB.lastInstance, FarmLedgerCDB.wasReset = zone, nil
-  if fresh then
-    table.insert(FarmLedgerCDB.entries, time())
-    local n = FL.ResetsThisHour()
-    if n >= INSTANCE_LIMIT - 1 then
-      Print("|cffff4040" .. n .. "/" .. INSTANCE_LIMIT .. " instances this hour.|r")
-    end
+  if not zone or zone == "" then return end
+  local now = time()
+  local id = FarmLedgerCDB.ids[zone]
+  if id and now - id.seen < ID_STALE then
+    id.seen = now
+    return
   end
-  -- a fresh instance during a session is a new run; zoning back in after a
-  -- death or a /reload is the same run
+  FarmLedgerCDB.ids[zone] = { started = now, seen = now }
+  table.insert(FarmLedgerCDB.entries, now)
+  local n = FL.ResetsThisHour()
+  if n >= INSTANCE_LIMIT - 1 then
+    Print("|cffff4040" .. n .. "/" .. INSTANCE_LIMIT .. " instances this hour.|r")
+  end
   local s = FL.Session()
-  if s and fresh then
+  if s and not (s.instance == zone and s.runs == 1 and now - s.started < 10) then
     s.instance = zone
     s.runs = s.runs + 1
+  end
+end
+
+-- the zone name is not always final when the loading screen ends: check
+-- again after a moment, and keep the ID marked as seen while inside
+local instanceTimer = CreateFrame("Frame")
+local checkIn, seenTick = nil, 0
+instanceTimer:SetScript("OnUpdate", function()
+  if checkIn then
+    checkIn = checkIn - arg1
+    if checkIn <= 0 then checkIn = nil; CheckInstance() end
+  end
+  seenTick = seenTick + arg1
+  if seenTick >= 30 then
+    seenTick = 0
+    if C.InInstance() and FarmLedgerCDB and FarmLedgerCDB.ids then
+      local id = FarmLedgerCDB.ids[C.Zone()]
+      if id then id.seen = time() end
+    end
+  end
+end)
+
+function FL.EnterInstance()
+  checkIn = 2
+end
+
+function FL.OnReset(zone)
+  if not FarmLedgerCDB or not FarmLedgerCDB.ids then return end
+  if zone and FarmLedgerCDB.ids[zone] then
+    FarmLedgerCDB.ids[zone] = nil
+  else
+    FarmLedgerCDB.ids = {}
   end
 end
 
@@ -416,6 +455,12 @@ local function Init()
   FarmLedgerCDB.history = FarmLedgerCDB.history or {}
   if FarmLedgerCDB.session then FarmLedgerCDB.session.herbs = FarmLedgerCDB.session.herbs or {} end
   FarmLedgerCDB.entries = FarmLedgerCDB.entries or {}
+  -- 1.1.1 and older counted some entries twice: start the count over once
+  if not FarmLedgerCDB.ids then
+    FarmLedgerCDB.ids = {}
+    FarmLedgerCDB.entries = {}
+    FarmLedgerCDB.lastInstance, FarmLedgerCDB.wasReset = nil, nil
+  end
 
   lootSelfMulti = C.FormatToPattern(LOOT_ITEM_SELF_MULTIPLE or "You receive loot: %sx%d.")
   lootSelf = C.FormatToPattern(LOOT_ITEM_SELF or "You receive loot: %s.")
@@ -460,8 +505,9 @@ events:SetScript("OnEvent", function()
   elseif event == "CHAT_MSG_MONEY" then
     if moneyPatterns then OnMoney(arg1) end
   elseif event == "CHAT_MSG_SYSTEM" then
-    if resetPattern and string.find(arg1 or "", resetPattern) then
-      FarmLedgerCDB.wasReset = true
+    if resetPattern then
+      local _, _, zone = string.find(arg1 or "", resetPattern)
+      if zone then FL.OnReset(zone) end
     end
   elseif event == "PLAYER_MONEY" then
     OnMoneyChanged()
