@@ -6,6 +6,10 @@ A farming tracker for the 1.12.1 client. It shows what a farming session earns y
 
 The small display at the top left stays on screen. Hover it for the full breakdown.
 
+## 1.14.2 support is experimental
+
+This addon now loads on the 1.14.2 client. The author has not tested it in game on that client yet. Expect bugs. Report them on GitHub or Discord, with the error text or a screenshot. Type `/console scriptErrors 1` to show errors.
+
 ## What it does
 
 - Starts on your first fight inside an instance, or when you click the dot.
