@@ -2,6 +2,8 @@
 -- Logs every value FarmLedger counts and every change of the gold in your
 -- bags, so you can find where the counted net and your real gold differ.
 
+if FarmLedger_Classic then setfenv(1, FarmLedger_Classic) end   -- newer clients, see Classic.lua
+
 local FL = FarmLedger
 local C = FL.compat
 local getn = C.getn
@@ -69,11 +71,9 @@ end
 local merchantOpen = false
 local sales = {}
 
-local orig_UseContainerItem = UseContainerItem
-function UseContainerItem(bag, slot, a3, a4)
+C.HookUseItem(function(bag, slot)
   if On() and merchantOpen then
-    local link = GetContainerItemLink(bag, slot)
-    local _, count = GetContainerItemInfo(bag, slot)
+    local link, count = C.BagItem(bag, slot)
     local id, suffix = link and C.ParseLink(link)
     if id then
       local name, _, isGear = C.ItemInfo(id)
@@ -86,8 +86,7 @@ function UseContainerItem(bag, slot, a3, a4)
       })
     end
   end
-  return orig_UseContainerItem(bag, slot, a3, a4)
-end
+end)
 
 local lastMoney
 local f = CreateFrame("Frame")

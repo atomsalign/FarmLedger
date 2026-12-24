@@ -1,5 +1,7 @@
 -- FarmLedger display, tooltip, menu, copy box and slash commands.
 
+if FarmLedger_Classic then setfenv(1, FarmLedger_Classic) end   -- newer clients, see Classic.lua
+
 local FL = FarmLedger
 local C = FL.compat
 local getn = C.getn

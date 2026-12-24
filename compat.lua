@@ -1,6 +1,9 @@
 -- FarmLedger compatibility layer.
 -- Every call that differs between game clients goes through this file.
--- This version targets 1.12.1 (Lua 5.0). A 1.14 version replaces this file.
+-- This version targets 1.12.1 (Lua 5.0). On Classic clients compat_classic.lua
+-- loads after it and replaces what differs.
+
+if FarmLedger_Classic then setfenv(1, FarmLedger_Classic) end   -- newer clients, see Classic.lua
 
 FarmLedger = FarmLedger or {}
 local FL = FarmLedger
@@ -87,6 +90,41 @@ function C.AHPrice(id, suffix)
   today = okt and type(today) == "number" and today > 0 and today or nil
   if value and today then return math.min(value, today) end
   return value or today
+end
+
+-- true when the item is not known yet and fn runs later (never on 1.12.1)
+function C.WaitForItem()
+  return false
+end
+
+-- Hooks ---------------------------------------------------------------------
+
+-- fn runs when you repair everything
+function C.HookRepairAll(fn)
+  local orig = RepairAllItems
+  function RepairAllItems(a1, a2, a3)
+    fn()
+    return orig(a1, a2, a3)
+  end
+end
+
+-- fn(bag, slot) runs when you use or sell an item from your bags
+function C.HookUseItem(fn)
+  local orig = UseContainerItem
+  function UseContainerItem(bag, slot, a3, a4)
+    fn(bag, slot)
+    return orig(bag, slot, a3, a4)
+  end
+end
+
+-- link and stack size of a bag slot
+function C.BagItem(bag, slot)
+  local _, count = GetContainerItemInfo(bag, slot)
+  return GetContainerItemLink(bag, slot), count
+end
+
+function C.ShortName(name)
+  return name
 end
 
 -- World state ---------------------------------------------------------------

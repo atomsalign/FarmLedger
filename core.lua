@@ -1,5 +1,7 @@
 -- FarmLedger core: sessions, loot values, repairs, instance runs.
 
+if FarmLedger_Classic then setfenv(1, FarmLedger_Classic) end   -- newer clients, see Classic.lua
+
 local FL = FarmLedger
 local C = FL.compat
 local getn = C.getn
@@ -221,6 +223,7 @@ local function OnLoot(msg)
 
   local id, suffix = C.ParseLink(link)
   if not id then return end
+  if C.WaitForItem(id, function() OnLoot(msg) end) then return end
   local name, quality, isGear, isQuest = C.ItemInfo(id)
   if isQuest and not FL.COUNT_QUEST[id] then return end
   name = name or link
@@ -281,8 +284,7 @@ end
 -- Repairs ----------------------------------------------------------------------
 
 local lastMoney
-local orig_RepairAllItems = RepairAllItems
-function RepairAllItems(a1, a2, a3)
+C.HookRepairAll(function()
   local cost = GetRepairAllCost and GetRepairAllCost()
   local s = FL.Session()
   if s and cost and cost > 0 and cost <= C.Money() then
@@ -293,8 +295,7 @@ function RepairAllItems(a1, a2, a3)
     if FL.DebugRepair then FL.DebugRepair(cost, "repair all") end
     FL.UpdateDisplay()
   end
-  return orig_RepairAllItems(a1, a2, a3)
-end
+end)
 
 -- single-item repairs: money that leaves while the repair cursor is active
 local function OnMoneyChanged()
@@ -537,11 +538,12 @@ events:SetScript("OnEvent", function()
       if zone then FL.OnReset(zone) end
     end
   elseif event == "CHAT_MSG_ADDON" then
-    if arg1 == "FarmLedger" and arg4 ~= UnitName("player") then
+    local from = C.ShortName(arg4)
+    if arg1 == "FarmLedger" and from ~= UnitName("player") then
       local _, _, zone = string.find(arg2 or "", "^RESET:(.*)")
       if zone then
-        FL.OnReset(zone, arg4)
-        Print((zone ~= "" and zone or "Instances") .. " reset by " .. arg4 .. ".")
+        FL.OnReset(zone, from)
+        Print((zone ~= "" and zone or "Instances") .. " reset by " .. from .. ".")
       end
     end
   elseif event == "PLAYER_MONEY" then
